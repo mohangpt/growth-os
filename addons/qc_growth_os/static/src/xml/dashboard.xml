@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="qc_growth_os.Dashboard">
+        <div class="o_qc_dashboard p-4" style="background-color: #f8f9fa; min-height: 100vh;">
+            <!-- Header Banner -->
+            <div class="d-flex justify-content-between align-items-center mb-4 p-3 bg-white shadow-sm rounded">
+                <div>
+                    <h2 class="m-0 font-weight-bold text-primary">⚡ Quick Commerce Growth OS Dashboard</h2>
+                    <small class="text-muted">Real-time hourly ROAS analytics &amp; bleeding campaign monitor</small>
+                </div>
+                <button class="btn btn-outline-primary" t-on-click="fetchDashboardData">
+                    <i class="fa fa-refresh me-1"/> Refresh Data
+                </button>
+            </div>
+
+            <t t-if="state.loading">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading dashboard...</span>
+                    </div>
+                </div>
+            </t>
+
+            <t t-if="state.error">
+                <div class="alert alert-danger shadow-sm" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2"/>
+                    <t t-esc="state.error"/>
+                </div>
+            </t>
+
+            <t t-if="!state.loading &amp;&amp; !state.error">
+                <!-- Bleeding Alerts Section -->
+                <div class="mb-4">
+                    <h4 class="text-danger font-weight-bold mb-3">
+                        🚨 Bleeding Ad Budget Alerts 
+                        <span class="badge bg-danger ms-2"><t t-esc="state.alerts.length"/></span>
+                    </h4>
+                    <t t-if="state.alerts.length === 0">
+                        <div class="alert alert-success shadow-sm">
+                            <i class="fa fa-check-circle me-2"/> No bleeding campaigns detected. All active ads have available inventory!
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="row">
+                            <t t-foreach="state.alerts" t-as="alert" t-key="alert.sku">
+                                <div class="col-md-6 col-lg-4 mb-3">
+                                    <div class="card border-danger shadow-sm h-100">
+                                        <div class="card-header bg-danger text-white d-flex justify-content-between">
+                                            <strong><t t-esc="alert.campaign_name"/></strong>
+                                            <span class="badge bg-white text-danger"><t t-esc="alert.sku"/></span>
+                                        </div>
+                                        <div class="card-body">
+                                            <p class="card-text text-muted mb-1">City: <strong><t t-esc="alert.city"/></strong></p>
+                                            <p class="card-text text-muted mb-1">Stock On Hand (SOH): <strong class="text-danger">0 Units</strong></p>
+                                            <p class="card-text text-muted mb-3">Hourly Ad Spend: <strong class="text-danger">$<t t-esc="alert.ad_spend"/>/hr</strong></p>
+                                            <button class="btn btn-danger w-100" t-on-click="() => this.pauseCampaign(alert.sku)">
+                                                <i class="fa fa-pause me-1"/> Pause Ad Campaign
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- Hourly Metrics Grid -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white">
+                        <h4 class="m-0 font-weight-bold text-dark">📊 Hourly ROAS Performance Grid</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle m-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Simulated Hour</th>
+                                        <th>Ad Spend ($)</th>
+                                        <th>Revenue ($)</th>
+                                        <th>ROAS (x)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.metrics" t-as="m" t-key="m.hour">
+                                        <tr>
+                                            <td><strong><t t-esc="m.hour"/></strong></td>
+                                            <td>$<t t-esc="m.ad_spend"/></td>
+                                            <td>$<t t-esc="m.revenue"/></td>
+                                            <td>
+                                                <span t-attf-class="badge #{m.roas >= 3.0 ? 'bg-success' : (m.roas >= 1.0 ? 'bg-warning text-dark' : 'bg-danger')}">
+                                                    <t t-esc="m.roas"/>x
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

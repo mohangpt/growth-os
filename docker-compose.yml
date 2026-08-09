@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: qc_postgres
+    environment:
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_DB=postgres
+    volumes:
+      - odoo-db-data:/var/lib/postgresql/data
+    restart: always
+
+  web:
+    image: odoo:17.0
+    container_name: qc_odoo
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    volumes:
+      - ./config:/etc/odoo
+      - ./addons:/mnt/extra-addons
+      - odoo-web-data:/var/lib/odoo
+    restart: always
+
+  analytics_api:
+    build:
+      context: ./analytics_service
+      dockerfile: Dockerfile
+    container_name: qc_analytics_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./analytics_service/data:/app/data
+    restart: always
+
+volumes:
+  odoo-db-data:
+  odoo-web-data:

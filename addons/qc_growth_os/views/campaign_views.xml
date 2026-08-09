@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree / List View -->
+    <record id="view_qc_campaign_tree" model="ir.ui.view">
+        <field name="name">qc.campaign.tree</field>
+        <field name="model">qc.campaign</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="state == 'bleeding'" decoration-muted="state == 'paused'" decoration-success="state == 'running'">
+                <field name="name"/>
+                <field name="sku_code"/>
+                <field name="platform"/>
+                <field name="city"/>
+                <field name="target_roas"/>
+                <field name="ad_spend"/>
+                <field name="backend_soh"/>
+                <field name="state" widget="badge" 
+                       decoration-danger="state == 'bleeding'" 
+                       decoration-muted="state == 'paused'" 
+                       decoration-success="state == 'running'"
+                       decoration-info="state == 'draft'"/>
+                <button name="action_pause_campaign" string="Pause" type="object" class="btn-secondary" invisible="state == 'paused'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_qc_campaign_form" model="ir.ui.view">
+        <field name="name">qc.campaign.form</field>
+        <field name="model">qc.campaign</field>
+        <field name="arch" type="xml">
+            <form string="Ad Campaign">
+                <header>
+                    <button name="action_pause_campaign" string="Pause Campaign" type="object" class="btn-primary" invisible="state == 'paused'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,bleeding,paused"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Campaign Name..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Campaign Details">
+                            <field name="sku_code"/>
+                            <field name="platform"/>
+                            <field name="city"/>
+                        </group>
+                        <group string="Metrics &amp; Targets">
+                            <field name="target_roas"/>
+                            <field name="ad_spend"/>
+                            <field name="backend_soh"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_qc_campaign_kanban" model="ir.ui.view">
+        <field name="name">qc.campaign.kanban</field>
+        <field name="model">qc.campaign</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="sku_code"/>
+                <field name="platform"/>
+                <field name="city"/>
+                <field name="ad_spend"/>
+                <field name="backend_soh"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click #{record.state.raw_value == 'bleeding' ? 'border-danger bg-light' : ''}">
+                            <div class="o_kanban_record_top mb4">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                    <small class="text-muted"><field name="sku_code"/></small>
+                                </div>
+                                <field name="state" widget="label_selection" options="{'classes': {'draft': 'default', 'running': 'success', 'bleeding': 'danger', 'paused': 'warning'}}"/>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div>Platform: <field name="platform"/></div>
+                                <div>City: <field name="city"/></div>
+                                <div>Ad Spend: $<field name="ad_spend"/>/hr</div>
+                                <div>SOH: <field name="backend_soh"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Action for Campaign -->
+    <record id="action_qc_campaign" model="ir.actions.act_window">
+        <field name="name">Ad Campaigns</field>
+        <field name="res_model">qc.campaign</field>
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+
+    <!-- Darkstore Tree View -->
+    <record id="view_qc_darkstore_tree" model="ir.ui.view">
+        <field name="name">qc.darkstore.tree</field>
+        <field name="model">qc.darkstore</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="facility_id"/>
+                <field name="city"/>
+                <field name="soh_qty"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Darkstore Form View -->
+    <record id="view_qc_darkstore_form" model="ir.ui.view">
+        <field name="name">qc.darkstore.form</field>
+        <field name="model">qc.darkstore</field>
+        <field name="arch" type="xml">
+            <form string="Darkstore Facility">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Darkstore Name..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="facility_id"/>
+                            <field name="city"/>
+                        </group>
+                        <group>
+                            <field name="soh_qty"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Darkstore -->
+    <record id="action_qc_darkstore" model="ir.actions.act_window">
+        <field name="name">Darkstores</field>
+        <field name="res_model">qc.darkstore</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
